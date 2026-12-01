@@ -16,11 +16,12 @@ class Match:
     def set_level(self, level):
         self.level = level
         cfg = LEVELS[level]
-        self.keeper = Keeper(cfg["skill"], cfg["decay"], cfg["base"])     # ловить ваші удари
-        self.shooter = Shooter(cfg["skill"], cfg["decay"], cfg["base"])   # б'є вам
-        self.defense = Defense(self.shooter, cfg)                         # ваша гра на воротах
+        self.keeper = Keeper(cfg["skill"], cfg["decay"], cfg["base"], level)   # ловить ваші удари
+        self.shooter = Shooter(cfg["skill"], cfg["decay"], cfg["base"])        # б'є вам
+        self.defense = Defense(self.shooter, cfg)                              # ваша гра на воротах
         self.min_power = cfg["min_power"]
         self.max_safe = cfg["max_safe"]
+        self.cover = cfg["cover"]
         self.new_match()
 
     def new_match(self):
@@ -42,7 +43,7 @@ class Match:
     def shoot(self, zone, power):
         # ваш удар
         keeper_zone = self.keeper.choose_zone()
-        result = resolve_shot(zone, power, keeper_zone, self.min_power, self.max_safe)
+        result = resolve_shot(zone, power, keeper_zone, self.min_power, self.max_safe, self.cover)
         self.keeper.update(zone)
         self.player_shots.append((zone, keeper_zone, result))
         self.turn = "save"

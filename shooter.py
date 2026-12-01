@@ -39,6 +39,14 @@ class Shooter:
             self.history[z] *= self.decay
         self.history[dive_zone] += 1
 
+    def expected(self):
+        # оцінка зон для панелі (тут — просто куди гравець стрибав)
+        return self.history
+
+    def pattern(self):
+        # нападник не шукає послідовностей
+        return None
+
     def suspects(self):
         # зона, куди гравець стрибає надто часто (нападник це помітив), або None
         top = max(ZONES, key=lambda z: self.history[z])

@@ -27,14 +27,16 @@ def is_adjacent(a, b):
     return abs(row_a - row_b) + abs(col_a - col_b) == 1
 
 
-def resolve_shot(shot_zone, power, keeper_zone, min_power=40, max_safe=80):
+def resolve_shot(shot_zone, power, keeper_zone, min_power=40, max_safe=80, cover=0.0):
     # 1) занадто сильний удар може піти повз ворота
     if power > max_safe and random.random() < miss_chance(power, max_safe):
         return MISS
     # 2) воротар вгадав зону
     if keeper_zone == shot_zone:
         return SAVE
-    # 3) слабкий удар — воротар встигає в сусідню зону
-    if power < min_power and is_adjacent(keeper_zone, shot_zone):
-        return SAVE
+    # 3) м'яч у сусідній зоні: слабкий удар воротар бере завжди,
+    #    нормальний — з шансом cover (дотягнувся рукою)
+    if is_adjacent(keeper_zone, shot_zone):
+        if power < min_power or random.random() < cover:
+            return SAVE
     return GOAL

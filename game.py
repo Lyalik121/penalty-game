@@ -18,13 +18,14 @@ class Game:
         # беремо налаштування рівня і створюємо під них воротаря
         self.level = level
         cfg = LEVELS[level]
-        self.keeper = Keeper(cfg["skill"], cfg["decay"], cfg["base"])
+        self.keeper = Keeper(cfg["skill"], cfg["decay"], cfg["base"], level)
         self.min_power = cfg["min_power"]
         self.max_safe = cfg["max_safe"]
+        self.cover = cfg["cover"]
         self.new_series()
 
     def new_series(self):
-        self.keeper.reset()        # кожна серія — воротар починає з нуля
+        self.keeper.reset()        # лічильник зон з нуля, але звички гравця воротар пам'ятає
         self.shot_num = 0          # скільки ударів уже зроблено
         self.goals = 0
         self.shots = []            # історія: (зона удару, зона воротаря, результат)
@@ -37,7 +38,7 @@ class Game:
     def shoot(self, zone, power):
         # воротар обирає зону ДО того, як дізнається про удар
         keeper_zone = self.keeper.choose_zone()
-        result = resolve_shot(zone, power, keeper_zone, self.min_power, self.max_safe)
+        result = resolve_shot(zone, power, keeper_zone, self.min_power, self.max_safe, self.cover)
         # після удару воротар запам'ятовує, куди били
         self.keeper.update(zone)
 
