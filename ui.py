@@ -247,8 +247,9 @@ class PenaltyApp:
         draw_goal(c)
         self.shot_log = []
         self.pc_log = []
+        play_sound("whistle")
         self.start_turn()
-
+     
     def start_turn(self):
         self.ball = BALL_SPOT
         self.ball_r = 11
@@ -554,12 +555,17 @@ class PenaltyApp:
         title = "НАПАДНИК ВИВЧАЄ ВАС" if saving else "ІНТУЇЦІЯ ВОРОТАРЯ"
         round_rect(c, 20, 14, 230, 92, r=14, fill=PANEL, outline=PANEL_LINE, width=2, tags="dyn")
         c.create_text(36, 30, text=title, anchor="w", fill=MUTED, font=font(8, True), tags="dyn")
-        top = max(2.0, max(brain.history))
-        for z, h in enumerate(brain.history):
+        scores = brain.expected()
+        top = max(2.0, max(scores))
+        for z, h in enumerate(scores):
             x1, y1 = 36 + (z % 3) * 38, 42 + (z // 3) * 22
             c.create_rectangle(x1, y1, x1 + 34, y1 + 18, outline="",
                                fill=lerp_color("#1c2c36", RED, h / top), tags="dyn")
-        if brain.suspects() is not None:
+        habit = brain.pattern()
+        if habit is not None:
+            c.create_text(158, 52, text="Чекає удар", anchor="w", fill=TEXT, font=font(9), tags="dyn")
+            c.create_text(158, 68, text=ZONE_NAMES[habit[1]], anchor="w", fill=GOLD, font=font(9, True), tags="dyn")
+        elif brain.suspects() is not None:
             line1, line2 = ("Він бачить, куди", "ви стрибаєте!") if saving else ("Він помітив", "ваш кут!")
             c.create_text(158, 52, text=line1, anchor="w", fill=TEXT, font=font(9), tags="dyn")
             c.create_text(158, 68, text=line2, anchor="w", fill=GOLD, font=font(9, True), tags="dyn")
@@ -613,6 +619,7 @@ class PenaltyApp:
 
     def show_summary(self):
         self.state = "over"
+        play_sound("final")
         g = self.logic
         win = g.is_win()
         c = self.canvas
